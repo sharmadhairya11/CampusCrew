@@ -13,6 +13,124 @@ st.set_page_config(
     layout="wide"
 )
 
+st.markdown("""
+<style>
+
+/* MAIN BACKGROUND */
+.stApp {
+    background:
+        radial-gradient(ellipse at 85% 12%, rgba(111, 48, 190, 0.19), transparent 35%),
+        radial-gradient(ellipse at 10% 65%, rgba(91, 38, 150, 0.13), transparent 35%),
+        #09080D;
+    color: #F4EFFA;
+}
+
+/* MAIN CONTENT */
+.block-container {
+    padding-top: 3rem;
+    padding-bottom: 4rem;
+    max-width: 1200px;
+}
+
+/* HEADINGS */
+h1 {
+    color: #C69AFF !important;
+    font-weight: 700 !important;
+    letter-spacing: -1px;
+}
+
+h2, h3 {
+    color: #E6D3FF !important;
+    font-weight: 600 !important;
+}
+
+p, label, .stMarkdown {
+    color: #D1C9DC;
+}
+
+/* SIDEBAR */
+section[data-testid="stSidebar"] {
+    background: #100D17;
+    border-right: 1px solid #30213F;
+}
+
+section[data-testid="stSidebar"] * {
+    color: #E9DDF7;
+}
+
+/* BUTTONS */
+.stButton > button {
+    background: #7136C8;
+    color: white;
+    border: 1px solid #9259E5;
+    border-radius: 8px;
+    padding: 0.55rem 1.3rem;
+    font-weight: 600;
+    transition: 0.2s ease;
+}
+
+.stButton > button:hover {
+    background: #9259E5;
+    border-color: #C69AFF;
+    color: white;
+    transform: translateY(-2px);
+}
+
+/* INPUT FIELDS */
+.stTextInput input,
+.stTextArea textarea,
+.stNumberInput input {
+    background: #17131F;
+    color: white;
+    border: 1px solid #382747;
+    border-radius: 8px;
+}
+
+.stTextInput input:focus,
+.stTextArea textarea:focus {
+    border-color: #A66BEA;
+    box-shadow: 0 0 0 1px #A66BEA;
+}
+
+/* SELECT BOXES */
+.stSelectbox div[data-baseweb="select"] > div {
+    background: #17131F;
+    border-color: #382747;
+    color: white;
+}
+
+/* METRIC CARDS */
+[data-testid="stMetric"] {
+    background: #17131F;
+    border: 1px solid #382747;
+    border-radius: 12px;
+    padding: 20px;
+}
+
+[data-testid="stMetricValue"] {
+    color: #C69AFF;
+}
+
+/* DIVIDERS */
+hr {
+    border-color: #30213F;
+}
+
+/* ALERTS */
+[data-testid="stAlert"] {
+    background: #17131F;
+    border: 1px solid #69429A;
+    border-radius: 10px;
+}
+
+/* REMOVE EXCESS TOP SPACE */
+header[data-testid="stHeader"] {
+    background: transparent;
+}
+
+</style>
+""", unsafe_allow_html=True)
+
 st.title("Campus Crew")
 st.caption("Find your people. Build something together.")
 

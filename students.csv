@@ -1,4 +1,6 @@
-name,usn,department,year,skills,interests
-Khushi R,1QS23CS879,CSE,1st Year,"python,java",hackathons
-Sakshi W,1WA26CS990,CSE,3rd Year,"WEB DESIGNING,PYTHON,MATH","HACKATHONS,EVENTS"
-ANNE ,1WA26ME209,MECHANICAL,3rd Year,"PYTHON,JAVA,CPP",TECHNICAL EVENTS
+name,usn,email,department,year,skills,interests
+Khushi R,1QS23CS879,,CSE,1st Year,"python,java",hackathons
+Sakshi W,1WA26CS990,,CSE,3rd Year,"WEB DESIGNING,PYTHON,MATH","HACKATHONS,EVENTS"
+ANNE ,1WA26ME209,,MECHANICAL,3rd Year,"PYTHON,JAVA,CPP",TECHNICAL EVENTS
+R.K. Gupta,1BF25CS098,gupta.cs25@bmsce.ac.in,CSE,2nd,"JAVA,CPP,CHEMISTRY",Research projects and hackathons
+PRANAV D,1WA26CS123,pranav.ch26@bmsce.ac.in,CHEMICAL,1st,"CHEMISTRY,JAVA",PROJECTS
