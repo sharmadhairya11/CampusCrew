@@ -1,6 +1,7 @@
 
 import streamlit as st
-from students import register_student
+from students import register_student, students
+from projects import create_project, projects
 
 st.set_page_config(
     page_title="Campus Crew",
@@ -40,6 +41,19 @@ if page == "Home":
     with col3:
         st.subheader("Build Together")
         st.write("Turn ideas into reality.")
+
+    st.divider()
+
+    st.subheader("Campus Crew Statistics")
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+        st.metric("Registered Students", len(students))
+
+    with col2:
+        st.metric("Available Projects", len(projects))
+
 
 # Register
 elif page == "Register":
@@ -83,17 +97,74 @@ elif page == "Register":
         else:
             st.warning("Please fill all the fields.")
 
+
 # Explore Projects
 elif page == "Explore Projects":
 
     st.title("Explore Projects")
     st.write("Find something exciting to work on.")
 
+    st.divider()
+
+    st.subheader("Available Projects")
+
+    if len(projects) == 0:
+        st.info("No projects available yet.")
+
+    else:
+        for project in projects:
+
+            st.subheader(project["title"])
+            st.write(project["description"])
+            st.write("Project Owner:", project["owner"])
+            st.write(
+                "Required Skills:",
+                ", ".join(project["required_skills"])
+            )
+
+            st.divider()
+
+    st.subheader("Create a New Project")
+
+    project_id = st.text_input("Project ID")
+    title = st.text_input("Project Title")
+    description = st.text_area("Project Description")
+    owner = st.text_input("Your USN")
+    required_skills = st.text_input(
+        "Required Skills (comma separated)"
+    )
+
+    if st.button("Create Project"):
+
+        if project_id and title and description and owner and required_skills:
+
+            skill_list = [
+                s.strip() for s in required_skills.split(",")
+            ]
+
+            result = create_project(
+                project_id,
+                title,
+                description,
+                owner,
+                skill_list
+            )
+
+            if result == "Project created successfully!":
+                st.success(result)
+            else:
+                st.warning(result)
+
+        else:
+            st.warning("Please fill all the fields.")
+
+
 # Find Teammates
 elif page == "Find Teammates":
 
     st.title("Find Your Teammates")
     st.write("Discover students with matching skills.")
+
 
 # Team Requests
 elif page == "Team Requests":
