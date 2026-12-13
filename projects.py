@@ -1,8 +1,7 @@
 
 projects = []
 
-def create_project(project_id, title, description, owner, required_skills):
-
+def create_project(project_id, title, description, owner_name, required_skills):
     for project in projects:
         if project["project_id"] == project_id:
             return "Project ID already exists!"
@@ -11,27 +10,23 @@ def create_project(project_id, title, description, owner, required_skills):
         "project_id": project_id,
         "title": title,
         "description": description,
-        "owner": owner,
+        "owner_name": owner_name,
         "required_skills": required_skills
     }
 
     projects.append(project)
-
     return "Project created successfully!"
 
 
 def display_projects():
-
     if len(projects) == 0:
         print("No projects available.")
-
     else:
         for project in projects:
             print(project)
 
 
 def search_project(project_id):
-
     for project in projects:
         if project["project_id"] == project_id:
             return project
@@ -40,11 +35,9 @@ def search_project(project_id):
 
 
 def delete_project(project_id):
-
     for project in projects:
         if project["project_id"] == project_id:
             projects.remove(project)
             return "Project deleted successfully!"
 
     return "Project not found!"
-
