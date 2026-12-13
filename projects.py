@@ -1,7 +1,7 @@
 
 projects = []
 
-def create_project(project_id, title, description, owner_name, required_skills):
+def create_project(project_id, title, description, owner_name, owner_usn, required_skills):
     for project in projects:
         if project["project_id"] == project_id:
             return "Project ID already exists!"
@@ -11,6 +11,7 @@ def create_project(project_id, title, description, owner_name, required_skills):
         "title": title,
         "description": description,
         "owner_name": owner_name,
+        "owner_usn": owner_usn,
         "required_skills": required_skills
     }
 
