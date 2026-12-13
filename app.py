@@ -2,6 +2,7 @@
 import streamlit as st
 from students import register_student, students
 from projects import create_project, projects
+from matching import find_teammates
 
 st.set_page_config(
     page_title="Campus Crew",
@@ -164,6 +165,57 @@ elif page == "Find Teammates":
 
     st.title("Find Your Teammates")
     st.write("Discover students with matching skills.")
+
+    st.divider()
+
+    if len(projects) == 0:
+        st.info("Create a project first to find teammates.")
+
+    elif len(students) == 0:
+        st.info("No students have registered yet.")
+
+    else:
+        st.subheader("Select a Project")
+
+        project_ids = []
+
+        for project in projects:
+            project_ids.append(project["project_id"])
+
+        selected_id = st.selectbox(
+            "Choose Project",
+            project_ids
+        )
+
+        selected_project = None
+
+        for project in projects:
+            if project["project_id"] == selected_id:
+                selected_project = project
+
+        if st.button("Find Matches"):
+
+            matches = find_teammates(
+                students,
+                selected_project
+            )
+
+            st.subheader("Matching Students")
+
+            if len(matches) == 0:
+                st.warning("No matching students found.")
+
+            else:
+                for student in matches:
+
+                    st.write("###", student["name"])
+                    st.write("USN:", student["usn"])
+                    st.write(
+                        "Skill Match:",
+                        round(student["score"], 2), "%"
+                    )
+
+                    st.divider()
 
 
 # Team Requests
