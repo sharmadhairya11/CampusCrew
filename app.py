@@ -6,78 +6,51 @@ from projects import create_project, projects
 from matching import find_teammates
 from requests import send_request, update_request, team_requests
 
+
 st.set_page_config(
     page_title="Campus Crew",
-    page_icon="✦",
+    page_icon="🚀",
     layout="wide"
 )
 
-# Sidebar
-st.sidebar.title("✦ CAMPUS CREW")
-st.sidebar.caption("FIND. COLLABORATE. CREATE.")
+
+st.title("Campus Crew")
+st.caption("Find your people. Build something together.")
+
 
 page = st.sidebar.radio(
-    "MENU",
-    ["Home", "Register", "Explore Projects",
-     "Find Teammates", "Team Requests"]
+    "Navigate",
+    ["Home", "Register", "Explore Projects", "Find Teammates", "Team Requests"]
 )
 
 
-# HOME
+# HOME PAGE
 if page == "Home":
 
-    st.title("Find your people.")
-    st.header("Build something amazing.")
-    st.write("Your college collaboration platform.")
-
-    st.divider()
-
-    col1, col2, col3 = st.columns(3)
-
-    with col1:
-        st.subheader("Find Teammates")
-        st.write("Connect with students.")
-
-    with col2:
-        st.subheader("Explore Projects")
-        st.write("Discover exciting ideas.")
-
-    with col3:
-        st.subheader("Build Together")
-        st.write("Turn ideas into reality.")
-
-    st.divider()
-
-    st.subheader("Campus Crew Statistics")
+    st.header("Welcome to Campus Crew!")
 
     col1, col2 = st.columns(2)
 
-    with col1:
-        st.metric("Registered Students", len(students))
+    col1.metric("Registered Students", len(students))
+    col2.metric("Available Projects", len(projects))
 
-    with col2:
-        st.metric("Available Projects", len(projects))
+    st.write("A place to discover projects and find teammates.")
 
 
-# REGISTER
+# REGISTER PAGE
 elif page == "Register":
 
-    st.title("Create Your Profile")
-    st.write("Join the Campus Crew community.")
+    st.header("Student Registration")
 
-    name = st.text_input("Full Name")
-    usn = st.text_input("USN")
+    name = st.text_input("Your Name")
+    usn = st.text_input("Your USN")
     department = st.text_input("Department")
+    year = st.selectbox("Year", ["1st", "2nd", "3rd", "4th"])
 
-    year = st.selectbox(
-        "Year",
-        ["1st Year", "2nd Year", "3rd Year", "4th Year"]
-    )
+    skills = st.text_input("Skills (comma separated)")
+    interests = st.text_input("Interests (comma separated)")
 
-    skills = st.text_input("Skills (separate with commas)")
-    interests = st.text_input("Interests (separate with commas)")
-
-    if st.button("Join Campus Crew"):
+    if st.button("Register"):
 
         if name and usn and department and skills and interests:
 
@@ -85,12 +58,8 @@ elif page == "Register":
             interest_list = [i.strip() for i in interests.split(",")]
 
             result = register_student(
-                name,
-                usn,
-                department,
-                year,
-                skill_list,
-                interest_list
+                name, usn, department, year,
+                skill_list, interest_list
             )
 
             if result == "Registration successful!":
@@ -102,11 +71,55 @@ elif page == "Register":
             st.warning("Please fill all the fields.")
 
 
-# EXPLORE PROJECTS
+# EXPLORE PROJECTS PAGE
 elif page == "Explore Projects":
 
-    st.title("Explore Projects")
-    st.write("Find something exciting to work on.")
+    st.header("Explore Projects")
+
+    st.subheader("Create a Project")
+
+    project_id = st.text_input("Project ID")
+    title = st.text_input("Project Title")
+    description = st.text_area("Project Description")
+    owner_name = st.text_input("Project Owner Name")
+    required_skills = st.text_input("Required Skills (comma separated)")
+
+    if st.button("Create Project"):
+
+        if project_id and title and description and owner_name and required_skills:
+
+            owner_found = False
+
+            for student in students:
+                if student["name"].lower() == owner_name.strip().lower():
+                    owner_found = True
+                    break
+
+            if owner_found:
+
+                skill_list = [
+                    skill.strip()
+                    for skill in required_skills.split(",")
+                ]
+
+                result = create_project(
+                    project_id,
+                    title,
+                    description,
+                    owner_name.strip(),
+                    skill_list
+                )
+
+                if result == "Project created successfully!":
+                    st.success(result)
+                else:
+                    st.warning(result)
+
+            else:
+                st.error("Please register the project owner first.")
+
+        else:
+            st.warning("Please fill all the fields.")
 
     st.divider()
 
@@ -118,83 +131,29 @@ elif page == "Explore Projects":
     else:
         for project in projects:
 
+            st.markdown("---")
             st.subheader(project["title"])
             st.write(project["description"])
-            st.write("Project Owner:", project["owner"])
-            st.write(
-                "Required Skills:",
-                ", ".join(project["required_skills"])
-            )
-
-            st.divider()
-
-    st.subheader("Create a New Project")
-
-    project_id = st.text_input("Project ID")
-    title = st.text_input("Project Title")
-    description = st.text_area("Project Description")
-    owner = st.text_input("Your USN")
-    required_skills = st.text_input(
-        "Required Skills (comma separated)"
-    )
-
-    if st.button("Create Project"):
-
-        if project_id and title and description and owner and required_skills:
-
-            skill_list = [
-                s.strip() for s in required_skills.split(",")
-            ]
-
-            owner_found = False
-
-            for student in students:
-                if student["usn"] == owner:
-                    owner_found = True
-
-            if not owner_found:
-                st.warning("Please register before creating a project.")
-
-            else:
-                result = create_project(
-                    project_id,
-                    title,
-                    description,
-                    owner,
-                    skill_list
-                )
-
-                if result == "Project created successfully!":
-                    st.success(result)
-                else:
-                    st.warning(result)
-
-        else:
-            st.warning("Please fill all the fields.")
+            st.write("Project ID:", project["project_id"])
+            st.write("Owner:", project["owner_name"])
+            st.write("Required Skills:", ", ".join(project["required_skills"]))
 
 
-# FIND TEAMMATES
+# FIND TEAMMATES PAGE
 elif page == "Find Teammates":
 
-    st.title("Find Your Teammates")
-    st.write("Discover students with matching skills.")
+    st.header("Find Teammates")
 
-    st.divider()
+    if len(projects) == 0 or len(students) == 0:
 
-    if len(projects) == 0:
-        st.info("Create a project first to find teammates.")
-
-    elif len(students) == 0:
-        st.info("No students have registered yet.")
+        st.info("Register students and create projects first.")
 
     else:
-        project_ids = []
 
-        for project in projects:
-            project_ids.append(project["project_id"])
+        project_ids = [project["project_id"] for project in projects]
 
         selected_id = st.selectbox(
-            "Choose a Project",
+            "Choose a project",
             project_ids
         )
 
@@ -203,96 +162,78 @@ elif page == "Find Teammates":
         for project in projects:
             if project["project_id"] == selected_id:
                 selected_project = project
+                break
 
         st.write("Project:", selected_project["title"])
-        st.write(
-            "Required Skills:",
-            ", ".join(selected_project["required_skills"])
-        )
+        st.write("Required Skills:", ", ".join(selected_project["required_skills"]))
 
         if st.button("Find Matches"):
 
-            matches = find_teammates(
-                students,
-                selected_project
-            )
+            matches = find_teammates(students, selected_project)
 
-            found = False
+            owner_name = selected_project["owner_name"].lower()
 
-            st.subheader("Matching Students")
+            matches = [
+                student for student in matches
+                if student["name"].lower() != owner_name
+            ]
 
-            for student in matches:
+            if len(matches) == 0:
+                st.info("No matching teammates found.")
 
-                if student["usn"] != selected_project["owner"]:
-
-                    found = True
-
-                    st.markdown("### " + student["name"])
-                    st.write("USN:", student["usn"])
-                    st.write(
-                        "Skill Match:",
-                        round(student["score"], 2), "%"
-                    )
-
+            else:
+                for student in matches:
+                    st.write("Name:", student["name"])
+                    st.write("Match:", round(student["score"], 1), "%")
                     st.divider()
 
-            if not found:
-                st.warning("No matching students found.")
 
-
-# TEAM REQUESTS
+# TEAM REQUESTS PAGE
 elif page == "Team Requests":
 
-    st.title("Team Requests")
-    st.write("Send requests or manage requests for your projects.")
+    st.header("Team Requests")
 
-    st.divider()
+    st.subheader("Send a Request")
 
-    # SEND REQUEST
-    st.subheader("Send a Team Request")
+    student_usn = st.text_input("Enter Your USN", key="request_usn")
 
     if len(projects) == 0:
         st.info("No projects available.")
 
-    elif len(students) == 0:
-        st.info("Register as a student first.")
-
     else:
 
-        student_usn = st.text_input(
-            "Your USN",
-            key="request_student_usn"
-        )
-
-        project_ids = []
-
-        for project in projects:
-            project_ids.append(project["project_id"])
+        project_ids = [project["project_id"] for project in projects]
 
         selected_id = st.selectbox(
-            "Choose a Project",
-            project_ids,
-            key="request_project"
+            "Select Project",
+            project_ids
         )
 
         if st.button("Send Request"):
 
             student_found = False
+            student_name = ""
 
             for student in students:
                 if student["usn"] == student_usn:
                     student_found = True
+                    student_name = student["name"]
+                    break
 
             selected_project = None
 
             for project in projects:
                 if project["project_id"] == selected_id:
                     selected_project = project
+                    break
 
-            if not student_found:
-                st.warning("Please enter a registered USN.")
+            if not student_usn:
+                st.warning("Enter your USN.")
 
-            elif student_usn == selected_project["owner"]:
+            elif not student_found:
+                st.error("Student not registered.")
+
+            elif student_name.lower() == selected_project["owner_name"].lower():
                 st.warning("You cannot request to join your own project.")
 
             else:
@@ -305,93 +246,91 @@ elif page == "Team Requests":
 
     st.divider()
 
-    # PROJECT OWNER SECTION
+    # MANAGE INCOMING REQUESTS
     st.subheader("Manage Incoming Requests")
 
-    owner_usn = st.text_input(
-        "Enter your registered USN",
-        key="owner_usn"
+    owner_name = st.text_input(
+        "Enter Your Registered Name",
+        key="owner_name"
     )
 
     if st.button("View My Requests"):
 
-        owner_found = False
+        owned_projects = []
 
-        for student in students:
-            if student["usn"] == owner_usn:
-                owner_found = True
+        for project in projects:
+            if project["owner_name"].lower() == owner_name.strip().lower():
+                owned_projects.append(project["project_id"])
 
-        if not owner_found:
-            st.warning("Student not found.")
-            st.session_state["owned_projects"] = []
+        st.session_state["owned_projects"] = owned_projects
+        st.session_state["owner_checked"] = True
+
+    if st.session_state.get("owner_checked", False):
+
+        owned_projects = st.session_state.get("owned_projects", [])
+
+        if len(owned_projects) == 0:
+
+            st.info("No projects found for this name.")
 
         else:
-            owned_projects = []
 
-            for project in projects:
-                if project["owner"] == owner_usn:
-                    owned_projects.append(project)
-
-            st.session_state["owned_projects"] = owned_projects
-
-            if len(owned_projects) == 0:
-                st.info("You have not created any projects.")
-
-    if "owned_projects" in st.session_state:
-
-        for project in st.session_state["owned_projects"]:
-
-            st.subheader(project["title"])
-
-            found_request = False
+            found_requests = False
 
             for request in team_requests:
 
                 if (
-                    request["project_id"] == project["project_id"]
+                    request["project_id"] in owned_projects
                     and request["status"] == "Pending"
                 ):
 
-                    found_request = True
+                    found_requests = True
 
-                    st.write("Student USN:", request["student_usn"])
-                    st.write("Status: Pending")
+                    project_name = ""
+
+                    for project in projects:
+                        if project["project_id"] == request["project_id"]:
+                            project_name = project["title"]
+
+                    student_name = "Unknown"
+
+                    for student in students:
+                        if student["usn"] == request["student_usn"]:
+                            student_name = student["name"]
+
+                    st.write("Project:", project_name)
+                    st.write("Student:", student_name)
+                    st.write("Status:", request["status"])
 
                     col1, col2 = st.columns(2)
 
                     with col1:
-
                         if st.button(
                             "Accept",
-                            key="accept_" + request["student_usn"] + "_" + str(project["project_id"])
+                            key="accept_" + request["student_usn"] + request["project_id"]
                         ):
-
                             result = update_request(
                                 request["student_usn"],
                                 request["project_id"],
                                 "Accepted"
                             )
-
                             st.success(result)
                             st.rerun()
 
                     with col2:
-
                         if st.button(
                             "Reject",
-                            key="reject_" + request["student_usn"] + "_" + str(project["project_id"])
+                            key="reject_" + request["student_usn"] + request["project_id"]
                         ):
-
                             result = update_request(
                                 request["student_usn"],
                                 request["project_id"],
                                 "Rejected"
                             )
-
-                            st.warning(result)
+                            st.success(result)
                             st.rerun()
 
-            if not found_request:
-                st.info("No pending requests for this project.")
+                    st.divider()
 
-            st.divider()
+            if not found_requests:
+                st.info("No pending requests.")
